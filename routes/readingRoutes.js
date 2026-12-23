@@ -11,7 +11,12 @@ router.post("/readings/fetch-now", async (req, res) => {
     const reading = await Reading.create(data);
     res.status(201).json(reading);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    const busy = err.response && err.response.status === 429;
+    res.status(busy ? 503 : 500).json({
+      error: busy
+        ? "The weather service is busy right now. Please try again in a few seconds."
+        : err.message,
+    });
   }
 });
 
